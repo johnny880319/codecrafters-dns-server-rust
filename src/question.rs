@@ -7,9 +7,12 @@ pub struct Question {
     pub class: u16,
 }
 
-pub fn parse_question(query: &[u8], question_count: u16) -> Result<(Vec<Question>, &[u8])> {
+pub fn parse_question(
+    query: &[u8],
+    mut offset: usize,
+    question_count: u16,
+) -> Result<(Vec<Question>, &[u8])> {
     let mut questions = Vec::new();
-    let mut offset = 0;
 
     for _ in 0..question_count {
         let (name, name_len) = parse_name(query, offset)?;

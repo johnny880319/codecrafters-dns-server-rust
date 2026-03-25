@@ -3,13 +3,14 @@ use crate::question;
 use anyhow::Result;
 
 pub fn respond_to_query(query: &[u8]) -> Result<Vec<u8>> {
-    let (query_header, remaining) = header::parse_header(query)?;
-    let (query_questions, _) = question::parse_question(remaining, query_header.question_count)?;
-    // let (query_answers, remaining) = answer::parse_answer(remaining, query_header.answer_count)?;
+    let (query_header, offset) = header::parse_header(query)?;
+    let (query_questions, _) =
+        question::parse_question(query, offset, query_header.question_count)?;
+    // let (query_answers, remaining) = answer::parse_answer(remaining, offset, query_header.answer_count)?;
     // let (query_authority, remaining) =
-    //     authority::parse_authority(remaining, query_header.authority_record_count)?;
+    //     authority::parse_authority(remaining, offset, query_header.authority_record_count)?;
     // let (query_additional, _) =
-    //     additional::parse_additional(remaining, query_header.additional_record_count)?;
+    //     additional::parse_additional(remaining, offset, query_header.additional_record_count)?;
 
     let response_header = header::response_header(&query_header);
     let response_questions = question::response_question(&query_questions);

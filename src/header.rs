@@ -16,7 +16,7 @@ pub struct Header {
     pub additional_record_count: u16, // 16 bits
 }
 
-pub fn parse_header(query: &[u8]) -> Result<(Header, &[u8])> {
+pub fn parse_header(query: &[u8]) -> Result<(Header, usize)> {
     if query.len() < 12 {
         anyhow::bail!("Query is too short to contain a valid DNS header");
     }
@@ -55,7 +55,7 @@ pub fn parse_header(query: &[u8]) -> Result<(Header, &[u8])> {
             authority_record_count,
             additional_record_count,
         },
-        &query[12..],
+        12,
     ))
 }
 
