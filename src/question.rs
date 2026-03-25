@@ -15,8 +15,8 @@ pub fn parse_question(
     let mut questions = Vec::new();
 
     for _ in 0..question_count {
-        let (name, name_len) = parse_name(query, offset)?;
-        offset += name_len;
+        let name;
+        (name, offset) = parse_name(query, offset)?;
 
         if query.len() < offset + 4 {
             anyhow::bail!("Query is too short to contain a valid question");
@@ -32,34 +32,31 @@ pub fn parse_question(
     Ok((questions, offset))
 }
 
-fn parse_name(query: &[u8], offset: usize) -> Result<(String, usize)> {
+fn parse_name(query: &[u8], mut offset: usize) -> Result<(String, usize)> {
     let mut name = String::new();
-    let mut current_offset = offset;
 
     loop {
-        if current_offset >= query.len() {
+        if offset >= query.len() {
             anyhow::bail!("Query is too short to contain a valid name");
         }
 
-        let length = query[current_offset] as usize;
+        let length = query[offset] as usize;
 
         if length == 0 {
-            current_offset += 1;
+            offset += 1;
             break;
         }
 
-        if current_offset + length > query.len() {
+        if offset + length > query.len() {
             anyhow::bail!("Query is too short to contain a valid label");
         }
 
         if !name.is_empty() {
             name.push('.');
         }
-        name.push_str(&String::from_utf8_lossy(
-            &query[current_offset..current_offset + length],
-        ));
-        current_offset += length;
+        name.push_str(&String::from_utf8_lossy(&query[offset..offset + length]));
+        offset += length;
     }
 
-    Ok((name, current_offset - offset))
+    Ok((name, offset))
 }
