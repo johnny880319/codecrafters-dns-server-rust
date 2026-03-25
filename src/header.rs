@@ -70,7 +70,11 @@ pub const fn response_header(query_header: &Header, response_answers: &[answer::
         recursion_desired: query_header.recursion_desired,
         recursion_available: 0,
         reserved: 0,
-        response_code: 0, // No error
+        response_code: if query_header.operation_code == 0 {
+            0
+        } else {
+            4
+        }, // No error for standard queries, Not Implemented for others
         question_count: query_header.question_count,
         #[allow(clippy::cast_possible_truncation)]
         answer_record_count: response_answers.len() as u16, // Number of answers
