@@ -1,3 +1,4 @@
+use crate::answer;
 use anyhow::Result;
 
 pub struct Header {
@@ -59,7 +60,7 @@ pub fn parse_header(query: &[u8]) -> Result<(Header, usize)> {
     ))
 }
 
-pub const fn response_header(query_header: &Header) -> Header {
+pub const fn response_header(query_header: &Header, response_answers: &[answer::Answer]) -> Header {
     Header {
         packet_identifier: query_header.packet_identifier,
         query_response_indicator: 1, // This is a response
@@ -71,7 +72,8 @@ pub const fn response_header(query_header: &Header) -> Header {
         reserved: 0,
         response_code: 0, // No error
         question_count: query_header.question_count,
-        answer_record_count: 0,     // No answers
+        #[allow(clippy::cast_possible_truncation)]
+        answer_record_count: response_answers.len() as u16, // Number of answers
         authority_record_count: 0,  // No authority records
         additional_record_count: 0, // No additional records
     }

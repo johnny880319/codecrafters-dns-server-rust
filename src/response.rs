@@ -8,8 +8,8 @@ pub fn respond_to_query(query: &[u8]) -> Result<Vec<u8>> {
     let (query_questions, offset_answer) =
         question::parse_question(query, offset_question, query_header.question_count)?;
 
-    let response_header = header::response_header(&query_header);
     let response_answers = answer::response_answer(&query_questions);
+    let response_header = header::response_header(&query_header, &response_answers);
 
     let mut response_bytes = header::encode_header(&response_header);
     response_bytes.extend_from_slice(&query[offset_question..offset_answer]); // Copy the question section from the query
