@@ -34,27 +34,46 @@ pub fn parse_question(
 
 fn parse_name(query: &[u8], mut offset: usize) -> Result<(String, usize)> {
     let mut name = String::new();
+    let mut pos = offset;
+    let mut jumped = false;
 
     loop {
-        if offset >= query.len() {
+        if pos >= query.len() {
             anyhow::bail!("Query is too short to contain a valid name");
         }
-        let length = query[offset] as usize;
-        offset += 1;
+        let length = query[pos] as usize;
 
         if length == 0 {
+            if !jumped {
+                offset = pos + 1;
+            }
             break;
         }
 
-        if offset + length > query.len() {
+        if (length & 0xC0) == 0xC0 {
+            if !jumped {
+                offset = pos + 2;
+                jumped = true;
+            }
+            if pos + 1 >= query.len() {
+                anyhow::bail!("Query is too short to contain a valid pointer");
+            }
+            let pos = (length & 0x3F) << 8 | (query[pos + 1] as usize);
+            if pos >= query.len() {
+                anyhow::bail!("Query is too short to contain a valid pointer target");
+            }
+            continue;
+        }
+
+        if pos + length > query.len() {
             anyhow::bail!("Query is too short to contain a valid label");
         }
 
         if !name.is_empty() {
             name.push('.');
         }
-        name.push_str(&String::from_utf8_lossy(&query[offset..offset + length]));
-        offset += length;
+        name.push_str(&String::from_utf8_lossy(&query[pos..pos + length]));
+        pos += length;
     }
 
     Ok((name, offset))
