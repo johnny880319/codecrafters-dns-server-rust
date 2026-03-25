@@ -11,7 +11,7 @@ pub fn parse_question(
     query: &[u8],
     mut offset: usize,
     question_count: u16,
-) -> Result<(Vec<Question>, &[u8])> {
+) -> Result<(Vec<Question>, usize)> {
     let mut questions = Vec::new();
 
     for _ in 0..question_count {
@@ -29,7 +29,7 @@ pub fn parse_question(
         questions.push(Question { name, kind, class });
     }
 
-    Ok((questions, &query[offset..]))
+    Ok((questions, offset))
 }
 
 pub fn response_question(questions: &[Question]) -> Vec<Question> {
