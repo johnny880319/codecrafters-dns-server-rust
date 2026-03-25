@@ -42,23 +42,24 @@ fn parse_name(query: &[u8], mut offset: usize) -> Result<(String, usize)> {
             anyhow::bail!("Query is too short to contain a valid name");
         }
         let length = query[pos] as usize;
+        pos += 1;
 
         if length == 0 {
             if !jumped {
-                offset = pos + 1;
+                offset = pos;
             }
             break;
         }
 
         if (length & 0xC0) == 0xC0 {
             if !jumped {
-                offset = pos + 2;
+                offset = pos + 1;
                 jumped = true;
             }
             if pos + 1 >= query.len() {
                 anyhow::bail!("Query is too short to contain a valid pointer");
             }
-            let pos = (length & 0x3F) << 8 | (query[pos + 1] as usize);
+            pos = (length & 0x3F) << 8 | (query[pos] as usize);
             if pos >= query.len() {
                 anyhow::bail!("Query is too short to contain a valid pointer target");
             }
