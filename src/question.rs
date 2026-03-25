@@ -54,8 +54,6 @@ pub fn encode_question(questions: &[Question]) -> Vec<u8> {
 fn parse_name(query: &[u8], offset: usize) -> Result<(String, usize)> {
     let mut name = String::new();
     let mut current_offset = offset;
-    let mut jumped = false;
-    let mut jump_offset = 0;
 
     loop {
         if current_offset >= query.len() {
@@ -68,22 +66,6 @@ fn parse_name(query: &[u8], offset: usize) -> Result<(String, usize)> {
             current_offset += 1;
             break;
         }
-
-        // Check for pointer (compression)
-        if length & 0xC0 == 0xC0 {
-            if current_offset + 1 >= query.len() {
-                anyhow::bail!("Query is too short to contain a valid pointer");
-            }
-            let pointer = (length & 0x3F) << 8 | (query[current_offset + 1] as usize);
-            if !jumped {
-                jump_offset = current_offset + 2;
-                jumped = true;
-            }
-            current_offset = pointer;
-            continue;
-        }
-
-        current_offset += 1;
 
         if current_offset + length > query.len() {
             anyhow::bail!("Query is too short to contain a valid label");
@@ -98,12 +80,5 @@ fn parse_name(query: &[u8], offset: usize) -> Result<(String, usize)> {
         current_offset += length;
     }
 
-    Ok((
-        name,
-        if jumped {
-            jump_offset
-        } else {
-            current_offset - offset
-        },
-    ))
+    Ok((name, current_offset - offset))
 }
