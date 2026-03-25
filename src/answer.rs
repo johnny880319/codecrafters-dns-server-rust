@@ -1,24 +1,26 @@
-use anyhow::Result;
+use crate::question::Question;
 
 pub struct Answer {
     pub name: String,
     pub kind: u16,
     pub class: u16,
     pub ttl: u32,
-    pub data_length: u16,
+    pub length: u16,
     pub data: Vec<u8>,
 }
 
-pub fn parse_answer(
-    query: &[u8],
-    mut offset: usize,
-    answer_count: u16,
-) -> Result<(Vec<Answer>, usize)> {
-    return Ok((Vec::new(), offset));
-}
-
-pub fn response_answer(answers: &[Answer]) -> Vec<Answer> {
-    answers.to_vec()
+pub fn response_answer(questions: &[Question]) -> Vec<Answer> {
+    questions
+        .iter()
+        .map(|q| Answer {
+            name: q.name.clone(),
+            kind: q.kind,
+            class: q.class,
+            ttl: 3600,              // Example TTL, replace with actual value if needed
+            length: 4,              // Example length, replace with actual value if needed
+            data: vec![8, 8, 8, 8], // Example IP address, replace with actual value if needed
+        })
+        .collect()
 }
 
 pub fn encode_answer(answers: &[Answer]) -> Vec<u8> {
@@ -33,7 +35,7 @@ pub fn encode_answer(answers: &[Answer]) -> Vec<u8> {
         bytes.extend_from_slice(&answer.kind.to_be_bytes());
         bytes.extend_from_slice(&answer.class.to_be_bytes());
         bytes.extend_from_slice(&answer.ttl.to_be_bytes());
-        bytes.extend_from_slice(&answer.data_length.to_be_bytes());
+        bytes.extend_from_slice(&answer.length.to_be_bytes());
         bytes.extend_from_slice(&answer.data);
     }
     bytes
