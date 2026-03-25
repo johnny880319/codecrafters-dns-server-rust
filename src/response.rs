@@ -1,23 +1,26 @@
 use crate::header;
+use crate::question;
 use anyhow::Result;
 
 pub fn respond_to_query(query: &[u8]) -> Result<Vec<u8>> {
-    let query_header = header::parse_header(query)?;
-    let response_header = header::Header {
-        packet_identifier: query_header.packet_identifier,
-        query_response_indicator: 1, // This is a response
-        operation_code: query_header.operation_code,
-        authoritative_answer: 0,
-        truncation: 0,
-        recursion_desired: query_header.recursion_desired,
-        recursion_available: 0,
-        reserved: 0,
-        response_code: 0, // No error
-        question_count: query_header.question_count,
-        answer_record_count: 0,     // No answers
-        authority_record_count: 0,  // No authority records
-        additional_record_count: 0, // No additional records
-    };
-    let response_bytes = header::encode_header(&response_header);
+    let (query_header, remaining) = header::parse_header(query)?;
+    let (query_questions, _) = question::parse_question(remaining, query_header.question_count)?;
+    // let (query_answers, remaining) = answer::parse_answer(remaining, query_header.answer_count)?;
+    // let (query_authority, remaining) =
+    //     authority::parse_authority(remaining, query_header.authority_record_count)?;
+    // let (query_additional, _) =
+    //     additional::parse_additional(remaining, query_header.additional_record_count)?;
+
+    let response_header = header::response_header(&query_header);
+    let response_questions = question::response_question(&query_questions);
+    // let response_answers = answer::response_answer(&query_answers);
+    // let response_authority = authority::response_authority(&query_authority);
+    // let response_additional = additional::response_additional(&query_additional);
+
+    let mut response_bytes = header::encode_header(&response_header);
+    response_bytes.extend(question::encode_question(&response_questions));
+    // response_bytes.extend(answer::encode_answer(&response_answers));
+    // response_bytes.extend(authority::encode_authority(&response_authority));
+    // response_bytes.extend(additional::encode_additional(&response_additional));
     Ok(response_bytes)
 }
