@@ -8,12 +8,12 @@ pre-commit:
 
     # rust
     rust-lint:
-      root: "rust-codebase/"
+      root: "./"
       glob: "**/*.rs"
       run: cargo clippy --fix --allow-dirty --allow-staged
       stage_fixed: true
     rust-format:
-      root: "rust-codebase/"
+      root: "./"
       glob: "**/*.rs"
       run: cargo fmt
       stage_fixed: true
@@ -24,6 +24,6 @@ pre-push:
 
     # rust
     rust-test:
-      root: "rust-codebase/"
+      root: "./"
       glob: "**/*.rs"
       run: cargo test
