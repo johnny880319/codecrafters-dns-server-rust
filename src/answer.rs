@@ -27,7 +27,7 @@ pub fn encode_answer(answers: &[Answer]) -> Vec<u8> {
     let mut bytes = Vec::new();
     for answer in answers {
         for label in answer.name.split('.') {
-            // #[allow(clippy::cast_possible_truncation)]
+            #[allow(clippy::cast_possible_truncation)]
             bytes.push(label.len() as u8);
             bytes.extend_from_slice(label.as_bytes());
         }
