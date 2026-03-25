@@ -76,10 +76,10 @@ pub const fn response_header(query_header: &Header, response_answers: &[answer::
             4
         }, // No error for standard queries, Not Implemented for others
         question_count: query_header.question_count,
-        // #[allow(clippy::cast_possible_truncation)]
+        #[allow(clippy::cast_possible_truncation)]
         answer_record_count: response_answers.len() as u16, // Number of answers
-        authority_record_count: 0,                          // No authority records
-        additional_record_count: 0,                         // No additional records
+        authority_record_count: 0,  // No authority records
+        additional_record_count: 0, // No additional records
     }
 }
 
