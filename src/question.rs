@@ -39,11 +39,10 @@ fn parse_name(query: &[u8], mut offset: usize) -> Result<(String, usize)> {
         if offset >= query.len() {
             anyhow::bail!("Query is too short to contain a valid name");
         }
-        println!("{:02x?}", &query[offset..]);
         let length = query[offset] as usize;
+        offset += 1;
 
         if length == 0 {
-            offset += 1;
             break;
         }
 
