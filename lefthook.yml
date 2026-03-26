@@ -7,14 +7,12 @@ pre-commit:
 
     # rust
     rust-format:
-      root: "./"
       glob: "**/*.rs"
       run: cargo fmt && cargo clippy --fix --allow-dirty --allow-staged
       stage_fixed: true
       priority: 1
 
     rust-check:
-      root: "./"
       glob: "**/*.rs"
       run: cargo clippy
       priority: 2
