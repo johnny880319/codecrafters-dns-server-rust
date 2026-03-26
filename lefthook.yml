@@ -7,16 +7,13 @@ pre-commit:
   commands:
 
     # rust
-    rust-lint:
-      root: "./"
+     # rust
+    rust-lint-format:
+      root: "rust-codebase/"
       glob: "**/*.rs"
-      run: cargo clippy --fix --allow-dirty --allow-staged
+      run: cargo fmt && cargo clippy --fix --allow-dirty --allow-staged && cargo clippy
       stage_fixed: true
-    rust-format:
-      root: "./"
-      glob: "**/*.rs"
-      run: cargo fmt
-      stage_fixed: true
+
 
 pre-push:
   parallel: true
