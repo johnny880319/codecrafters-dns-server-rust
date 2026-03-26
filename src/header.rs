@@ -90,14 +90,14 @@ pub fn encode_header(header: &Header) -> Vec<u8> {
     bytes.extend_from_slice(&header.packet_identifier.to_be_bytes());
 
     // Construct the flags field by combining the individual components
-    let flags = (u16::from(header.query_response_indicator) << 15)
-        | (u16::from(header.operation_code) << 11)
-        | (u16::from(header.authoritative_answer) << 10)
-        | (u16::from(header.truncation) << 9)
-        | (u16::from(header.recursion_desired) << 8)
-        | (u16::from(header.recursion_available) << 7)
-        | (u16::from(header.reserved) << 4)
-        | (u16::from(header.response_code));
+    let flags = u16::from(header.query_response_indicator) << 15
+        | u16::from(header.operation_code) << 11
+        | u16::from(header.authoritative_answer) << 10
+        | u16::from(header.truncation) << 9
+        | u16::from(header.recursion_desired) << 8
+        | u16::from(header.recursion_available) << 7
+        | u16::from(header.reserved) << 4
+        | u16::from(header.response_code);
     bytes.extend_from_slice(&flags.to_be_bytes());
 
     bytes.extend_from_slice(&header.question_count.to_be_bytes());
