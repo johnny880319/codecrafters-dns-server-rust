@@ -9,10 +9,14 @@ pub struct Answer {
     pub data: Vec<u8>,
 }
 
-pub fn parse_answer(query: &[u8], mut offset: usize) -> anyhow::Result<(Vec<Answer>, usize)> {
+pub fn parse_answer(
+    query: &[u8],
+    mut offset: usize,
+    answer_record_count: u16,
+) -> anyhow::Result<(Vec<Answer>, usize)> {
     let mut answers = Vec::new();
 
-    while offset < query.len() {
+    for _ in 0..answer_record_count {
         let name;
         (name, offset) = question::parse_name(query, offset)?;
 

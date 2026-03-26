@@ -14,7 +14,7 @@ pub fn get_answers_from_resolver(
     forwarded_header.question_count = 1; // Set question count to 1 for forwarding
 
     let resolve_socket =
-        UdpSocket::bind("127.0.0.1:0").expect("Failed to bind to resolver_address");
+        UdpSocket::bind("127.0.0.1:2054").expect("Failed to bind to resolver_address");
     let mut buf = [0; 512];
 
     let mut resolved_answers = Vec::new();
@@ -27,10 +27,17 @@ pub fn get_answers_from_resolver(
 
         let (size, _) = resolve_socket.recv_from(&mut buf)?;
         let resolved_bytes = &buf[..size];
-        let (_, offset_question) = header::parse_header(resolved_bytes)?;
-        let (_, offset_answer) =
-            question::parse_question(resolved_bytes, offset_question, query_header.question_count)?;
-        let (answers, _) = crate::answer::parse_answer(resolved_bytes, offset_answer)?;
+        let (resolved_header, offset_question) = header::parse_header(resolved_bytes)?;
+        let (_, offset_answer) = question::parse_question(
+            resolved_bytes,
+            offset_question,
+            resolved_header.question_count,
+        )?;
+        let (answers, _) = crate::answer::parse_answer(
+            resolved_bytes,
+            offset_answer,
+            resolved_header.answer_record_count,
+        )?;
         resolved_answers.extend(answers);
     }
     Ok(resolved_answers)
