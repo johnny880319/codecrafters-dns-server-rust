@@ -1,0 +1,22 @@
+# NOTE:
+# These hooks assume a monorepo layout with `python-codebase/`, `go-codebase/`, `rust-codebase/`, and `typescript-codebase/` folders.
+# If you rename folders or flatten language code to repository root, update each `root:` path below.
+
+pre-commit:
+  commands:
+
+    # rust
+    rust-format:
+      glob: "**/*.rs"
+      run: cargo fmt && cargo clippy --fix --allow-dirty --allow-staged && cargo clippy
+      stage_fixed: true
+
+
+pre-push:
+  commands:
+
+    # rust
+    rust-test:
+      root: "./"
+      glob: "**/*.rs"
+      run: cargo test
