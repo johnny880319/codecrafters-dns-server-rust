@@ -1,6 +1,7 @@
 use crate::question::Question;
 use crate::utility;
 
+#[derive(Debug)]
 pub struct Answer {
     pub name: String,
     pub kind: u16,
@@ -15,7 +16,7 @@ pub fn parse_answer(
     mut offset: usize,
     answer_record_count: u16,
 ) -> anyhow::Result<(Vec<Answer>, usize)> {
-    let mut answers = Vec::new();
+    let mut answers = Vec::with_capacity(answer_record_count as usize);
 
     for _ in 0..answer_record_count {
         let name;

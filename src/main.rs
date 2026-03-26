@@ -16,7 +16,7 @@ fn main() -> Result<()> {
         None
     };
 
-    let udp_socket = UdpSocket::bind("127.0.0.1:2053").expect("Failed to bind to address");
+    let udp_socket = UdpSocket::bind("127.0.0.1:2053")?;
     let mut buf = [0; 512];
 
     loop {
@@ -24,9 +24,7 @@ fn main() -> Result<()> {
             Ok((size, source)) => {
                 println!("Received {size} bytes from {source}");
                 let response = response::respond_to_query(&buf[..size], resolver_address)?;
-                udp_socket
-                    .send_to(&response, source)
-                    .expect("Failed to send response");
+                udp_socket.send_to(&response, source)?;
             }
             Err(e) => {
                 eprintln!("Error receiving data: {e}");

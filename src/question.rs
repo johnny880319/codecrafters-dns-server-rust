@@ -13,7 +13,7 @@ pub fn parse_question(
     mut offset: usize,
     question_count: u16,
 ) -> Result<(Vec<Question>, usize)> {
-    let mut questions = Vec::new();
+    let mut questions = Vec::with_capacity(question_count as usize);
 
     for _ in 0..question_count {
         let name;

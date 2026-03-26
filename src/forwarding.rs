@@ -13,17 +13,14 @@ pub fn get_answers_from_resolver(
     let mut forwarded_header = query_header.clone();
     forwarded_header.question_count = 1; // Set question count to 1 for forwarding
 
-    let resolve_socket =
-        UdpSocket::bind("127.0.0.1:2054").expect("Failed to bind to resolver_address");
+    let resolve_socket = UdpSocket::bind("0.0.0.0:0")?;
     let mut buf = [0; 512];
 
     let mut resolved_answers = Vec::new();
     for question in query_questions {
         let mut forwarded_bytes = header::encode_header(&forwarded_header);
         forwarded_bytes.extend(question::encode_question(slice::from_ref(question)));
-        resolve_socket
-            .send_to(&forwarded_bytes, resolver_address)
-            .expect("Failed to send query to resolver");
+        resolve_socket.send_to(&forwarded_bytes, resolver_address)?;
 
         let (size, _) = resolve_socket.recv_from(&mut buf)?;
         let resolved_bytes = &buf[..size];
