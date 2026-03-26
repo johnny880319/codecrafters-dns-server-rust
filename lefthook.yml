@@ -3,16 +3,21 @@
 # If you rename folders or flatten language code to repository root, update each `root:` path below.
 
 pre-commit:
-  parallel: true
   commands:
 
     # rust
-     # rust
-    rust-lint-format:
+    rust-format:
       root: "./"
       glob: "**/*.rs"
-      run: cargo fmt && cargo clippy --fix --allow-dirty --allow-staged && cargo clippy
+      run: cargo fmt && cargo clippy --fix --allow-dirty --allow-staged
       stage_fixed: true
+      priority: 1
+
+    rust-check:
+      root: "./"
+      glob: "**/*.rs"
+      run: cargo clippy
+      priority: 2
 
 
 pre-push:

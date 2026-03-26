@@ -37,6 +37,7 @@ pub fn encode_question(questions: &[Question]) -> Vec<u8> {
     for question in questions {
         for label in question.name.split('.') {
             // #[allow(clippy::cast_possible_truncation)]
+            // 123
             bytes.push(label.len() as u8);
             bytes.extend_from_slice(label.as_bytes());
         }
