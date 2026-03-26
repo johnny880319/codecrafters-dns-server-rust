@@ -1,3 +1,4 @@
+use crate::utility;
 use anyhow::Result;
 
 #[derive(Debug, Clone)]
@@ -16,7 +17,7 @@ pub fn parse_question(
 
     for _ in 0..question_count {
         let name;
-        (name, offset) = parse_name(query, offset)?;
+        (name, offset) = utility::parse_name(query, offset)?;
 
         if query.len() < offset + 4 {
             anyhow::bail!("Query is too short to contain a valid question");
@@ -46,53 +47,3 @@ pub fn encode_question(questions: &[Question]) -> Vec<u8> {
     }
     bytes
 }
-
-pub fn parse_name(query: &[u8], mut offset: usize) -> Result<(String, usize)> {
-    let mut name = String::new();
-    let mut pos = offset;
-    let mut jumped = false;
-
-    loop {
-        if pos >= query.len() {
-            anyhow::bail!("Query is too short to contain a valid name");
-        }
-        let length = query[pos] as usize;
-        pos += 1;
-
-        if length == 0 {
-            if !jumped {
-                offset = pos;
-            }
-            break;
-        }
-
-        if (length & 0xC0) == 0xC0 {
-            if !jumped {
-                offset = pos + 1;
-                jumped = true;
-            }
-            if pos + 1 >= query.len() {
-                anyhow::bail!("Query is too short to contain a valid pointer");
-            }
-            pos = (length & 0x3F) << 8 | (query[pos] as usize);
-            if pos >= query.len() {
-                anyhow::bail!("Query is too short to contain a valid pointer target");
-            }
-            continue;
-        }
-
-        if pos + length > query.len() {
-            anyhow::bail!("Query is too short to contain a valid label");
-        }
-
-        if !name.is_empty() {
-            name.push('.');
-        }
-        name.push_str(&String::from_utf8_lossy(&query[pos..pos + length]));
-        pos += length;
-    }
-
-    Ok((name, offset))
-}
-// test
-// test2

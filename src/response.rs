@@ -4,15 +4,15 @@ use crate::header;
 use crate::question;
 use anyhow::Result;
 
-pub fn respond_to_query(query: &[u8], resolver_address: &str) -> Result<Vec<u8>> {
+pub fn respond_to_query(query: &[u8], resolver_address: Option<&str>) -> Result<Vec<u8>> {
     let (query_header, offset_question) = header::parse_header(query)?;
     let (query_questions, offset_answer) =
         question::parse_question(query, offset_question, query_header.question_count)?;
 
-    let response_answers = if resolver_address.is_empty() {
-        answer::response_answer(&query_questions)
+    let response_answers = if let Some(resolver) = resolver_address {
+        forwarding::get_answers_from_resolver(&query_header, &query_questions, resolver)?
     } else {
-        forwarding::get_answers_from_resolver(&query_header, &query_questions, resolver_address)?
+        answer::response_answer(&query_questions)
     };
     let response_header = header::response_header(&query_header, &response_answers);
 

@@ -1,4 +1,5 @@
-use crate::question::{self, Question};
+use crate::question::Question;
+use crate::utility;
 
 pub struct Answer {
     pub name: String,
@@ -18,7 +19,7 @@ pub fn parse_answer(
 
     for _ in 0..answer_record_count {
         let name;
-        (name, offset) = question::parse_name(query, offset)?;
+        (name, offset) = utility::parse_name(query, offset)?;
 
         if query.len() < offset + 10 {
             anyhow::bail!("Query is too short to contain a valid answer");

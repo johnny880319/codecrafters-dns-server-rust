@@ -5,14 +5,15 @@ mod forwarding;
 mod header;
 mod question;
 mod response;
+mod utility;
 
 fn main() -> Result<()> {
     // parse --resolver argument
     let args = std::env::args().collect::<Vec<_>>();
-    let resolver_address = if args.len() > 1 && args[1] == "--resolver" {
-        &args[2]
+    let resolver_address = if args.len() > 2 && args[1] == "--resolver" {
+        Some(args[2].as_str())
     } else {
-        ""
+        None
     };
 
     let udp_socket = UdpSocket::bind("127.0.0.1:2053").expect("Failed to bind to address");
