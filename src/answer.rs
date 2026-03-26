@@ -75,7 +75,6 @@ pub fn encode_answer(answers: &[Answer]) -> Vec<u8> {
     let mut bytes = Vec::new();
     for answer in answers {
         bytes.extend_from_slice(&utility::encode_name(&answer.name));
-        bytes.push(0); // Null byte to terminate the name
         bytes.extend_from_slice(&answer.kind.to_be_bytes());
         bytes.extend_from_slice(&answer.class.to_be_bytes());
         bytes.extend_from_slice(&answer.ttl.to_be_bytes());

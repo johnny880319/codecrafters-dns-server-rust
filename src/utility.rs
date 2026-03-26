@@ -55,5 +55,6 @@ pub fn encode_name(name: &str) -> Vec<u8> {
         bytes.push(label.len() as u8);
         bytes.extend_from_slice(label.as_bytes());
     }
+    bytes.push(0); // Null byte to terminate the name
     bytes
 }
