@@ -47,3 +47,13 @@ pub fn parse_name(query: &[u8], mut offset: usize) -> Result<(String, usize)> {
 
     Ok((name, offset))
 }
+
+pub fn encode_name(name: &str) -> Vec<u8> {
+    let mut bytes = Vec::new();
+    for label in name.split('.') {
+        #[allow(clippy::cast_possible_truncation)]
+        bytes.push(label.len() as u8);
+        bytes.extend_from_slice(label.as_bytes());
+    }
+    bytes
+}

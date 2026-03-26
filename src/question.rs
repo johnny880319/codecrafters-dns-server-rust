@@ -36,11 +36,7 @@ pub fn parse_question(
 pub fn encode_question(questions: &[Question]) -> Vec<u8> {
     let mut bytes = Vec::new();
     for question in questions {
-        for label in question.name.split('.') {
-            #[allow(clippy::cast_possible_truncation)]
-            bytes.push(label.len() as u8);
-            bytes.extend_from_slice(label.as_bytes());
-        }
+        bytes.extend_from_slice(&utility::encode_name(&question.name));
         bytes.push(0); // Null byte to terminate the name
         bytes.extend_from_slice(&question.kind.to_be_bytes());
         bytes.extend_from_slice(&question.class.to_be_bytes());

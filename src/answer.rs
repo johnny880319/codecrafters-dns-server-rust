@@ -73,11 +73,7 @@ pub fn response_answer(questions: &[Question]) -> Vec<Answer> {
 pub fn encode_answer(answers: &[Answer]) -> Vec<u8> {
     let mut bytes = Vec::new();
     for answer in answers {
-        for label in answer.name.split('.') {
-            #[allow(clippy::cast_possible_truncation)]
-            bytes.push(label.len() as u8);
-            bytes.extend_from_slice(label.as_bytes());
-        }
+        bytes.extend_from_slice(&utility::encode_name(&answer.name));
         bytes.push(0); // Null byte to terminate the name
         bytes.extend_from_slice(&answer.kind.to_be_bytes());
         bytes.extend_from_slice(&answer.class.to_be_bytes());
