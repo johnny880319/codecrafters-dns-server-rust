@@ -1,4 +1,4 @@
-use crate::question::Question;
+use crate::question::{self, Question};
 
 pub struct Answer {
     pub name: String,
@@ -7,6 +7,48 @@ pub struct Answer {
     pub ttl: u32,
     pub length: u16,
     pub data: Vec<u8>,
+}
+
+pub fn parse_answer(query: &[u8], mut offset: usize) -> anyhow::Result<(Vec<Answer>, usize)> {
+    let mut answers = Vec::new();
+
+    while offset < query.len() {
+        let name;
+        (name, offset) = question::parse_name(query, offset)?;
+
+        if query.len() < offset + 10 {
+            anyhow::bail!("Query is too short to contain a valid answer");
+        }
+
+        let kind = u16::from_be_bytes([query[offset], query[offset + 1]]);
+        let class = u16::from_be_bytes([query[offset + 2], query[offset + 3]]);
+        let ttl = u32::from_be_bytes([
+            query[offset + 4],
+            query[offset + 5],
+            query[offset + 6],
+            query[offset + 7],
+        ]);
+        let length = u16::from_be_bytes([query[offset + 8], query[offset + 9]]);
+        offset += 10;
+
+        if query.len() < offset + length as usize {
+            anyhow::bail!("Query is too short to contain the answer data");
+        }
+
+        let data = query[offset..offset + length as usize].to_vec();
+        offset += length as usize;
+
+        answers.push(Answer {
+            name,
+            kind,
+            class,
+            ttl,
+            length,
+            data,
+        });
+    }
+
+    Ok((answers, offset))
 }
 
 pub fn response_answer(questions: &[Question]) -> Vec<Answer> {

@@ -1,6 +1,7 @@
 use crate::answer;
 use anyhow::Result;
 
+#[derive(Debug, Clone)]
 pub struct Header {
     pub packet_identifier: u16,       // 16 bits
     pub query_response_indicator: u8, // 1 bit

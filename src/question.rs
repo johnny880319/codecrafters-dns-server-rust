@@ -32,7 +32,22 @@ pub fn parse_question(
     Ok((questions, offset))
 }
 
-fn parse_name(query: &[u8], mut offset: usize) -> Result<(String, usize)> {
+pub fn encode_question(questions: &[Question]) -> Vec<u8> {
+    let mut bytes = Vec::new();
+    for question in questions {
+        for label in question.name.split('.') {
+            #[allow(clippy::cast_possible_truncation)]
+            bytes.push(label.len() as u8);
+            bytes.extend_from_slice(label.as_bytes());
+        }
+        bytes.push(0); // Null byte to terminate the name
+        bytes.extend_from_slice(&question.kind.to_be_bytes());
+        bytes.extend_from_slice(&question.class.to_be_bytes());
+    }
+    bytes
+}
+
+pub fn parse_name(query: &[u8], mut offset: usize) -> Result<(String, usize)> {
     let mut name = String::new();
     let mut pos = offset;
     let mut jumped = false;
