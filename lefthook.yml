@@ -10,11 +10,9 @@ pre-commit:
       glob: "**/*.rs"
       run: cargo fmt && cargo clippy --fix --allow-dirty --allow-staged && cargo clippy
       stage_fixed: true
-      priority: 1
 
 
 pre-push:
-  parallel: true
   commands:
 
     # rust
