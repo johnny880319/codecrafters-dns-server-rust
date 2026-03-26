@@ -14,7 +14,7 @@ pub fn get_answers_from_resolver(
     forwarded_header.question_count = 1; // Set question count to 1 for forwarding
 
     let resolve_socket =
-        UdpSocket::bind(resolver_address).expect("Failed to bind to resolver_address");
+        UdpSocket::bind("127.0.0.1:2054").expect("Failed to bind to resolver_address");
     let mut buf = [0; 512];
 
     let mut resolved_answers = Vec::new();
